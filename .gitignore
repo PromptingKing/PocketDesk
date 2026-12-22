@@ -1,0 +1,16 @@
+# Datos privados: ajustes, historial y sesion
+*-Data/
+profiles/
+raiz/
+claude-config/
+.claude/
+.credentials.json
+.claude.json
+.env
+enlace.txt
+
+# Compilados
+*.exe
+*.pdb
+*.tgz
+*.log

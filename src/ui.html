@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-__NONCE__'">
+<title>PocketDesk</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf9f5;--side:#f1efe8;--card:#fff;--ink:#23221f;--mute:#6d6a62;--line:#dedbd0;--acc:#b8532f;--accink:#fff;--warn:#a86a00;--bad:#b3261e;--code:#f0eee6;--me:#ece9df}
+@media(prefers-color-scheme:dark){:root{--bg:#262624;--side:#1f1e1d;--card:#30302e;--ink:#f0eee6;--mute:#a8a499;--line:#43423e;--acc:#2f9e8f;--accink:#1f1e1d;--warn:#e0a33e;--bad:#f08a80;--code:#1c1b1a;--me:#383734}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template-columns:264px 1fr;font:15px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,select,textarea,input{font:inherit;color:inherit}
+button,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+button:hover,select:hover{border-color:var(--mute)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:14px 12px;gap:12px}
+h2{font-size:13px;margin:0;font-weight:600;color:var(--mute)}
+#hist{flex:1;overflow:auto;min-height:60px;margin:0 -6px}
+#hist button{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 8px;border-radius:7px}
+#hist button:hover,#hist button.on{background:var(--me)}
+#hist b,#hist small{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hist b{font-size:14px}
+small,.mute{color:var(--mute);font-size:12.5px}
+#usage{border-top:1px solid var(--line);padding-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lim{margin-top:9px;font-size:13.5px}.lim .bar{height:6px;border-radius:3px;background:var(--line);margin:4px 0 2px;overflow:hidden}
+.lim i{display:block;height:100%;background:var(--acc)}.lim.warning i{background:var(--warn)}.lim.critical i{background:var(--bad)}
+.num{font-variant-numeric:tabular-nums}
+#acct{border-top:1px solid var(--line);padding-top:10px}#acct .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm{padding:2px 8px;font-size:12.5px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#log{flex:1;overflow:auto;scrollbar-gutter:stable both-edges;padding:26px 20px}#log>*{max-width:760px;margin:0 auto 16px}
+.me{background:var(--me);border-radius:12px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me img{max-width:220px;max-height:160px;border-radius:6px;display:block;margin-top:6px}
+.ai{overflow-wrap:anywhere}.ai>:first-child{margin-top:0}.ai>:last-child{margin-bottom:0}
+.ai h1,.ai h2,.ai h3,.ai h4{font-size:17px;color:var(--ink);margin:1.1em 0 .4em}.ai p{margin:.6em 0}.ai ul,.ai ol{padding-left:24px;margin:.5em 0}
+.ai a{color:var(--acc)}.ai blockquote{margin:.6em 0;padding-left:12px;border-left:3px solid var(--line);color:var(--mute)}
+.ai table{border-collapse:collapse;display:block;overflow:auto}.ai td,.ai th{border:1px solid var(--line);padding:4px 9px;text-align:left}
+code,pre{font-family:"Cascadia Mono",Consolas,monospace;font-size:13px}code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;margin:.6em 0;max-height:420px}pre code{background:none;padding:0}
+.cb{position:relative}.cb button{position:absolute;top:6px;right:6px}
+details{border:1px solid var(--line);border-radius:8px;font-size:13.5px}summary{padding:6px 11px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+details pre{margin:0 10px 10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px}details.bad summary{color:var(--bad)}
+.ask{border:1px solid var(--acc);border-radius:10px;background:var(--card);padding:14px}.ask pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.ask label{display:block;padding:4px 0}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ask input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 9px}
+.note{color:var(--mute);font-size:13.5px}.err{color:var(--bad);white-space:pre-wrap;overflow-wrap:anywhere}
+#hero{padding-top:12vh}#hero h1{font-size:28px;font-weight:600;margin:0 0 8px;text-wrap:balance}
+progress{width:100%;accent-color:var(--acc)}
+#comp{padding:0 20px 12px}#ctx,#box,#bar{max-width:760px;margin:auto}#box{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 8px 10px 12px}
+#box:focus-within{border-color:var(--acc)}
+#in{flex:1;min-width:0;border:0;background:none;resize:none;outline:0;max-height:220px;padding:2px 0}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:240px;background:var(--card);border:1px solid transparent;border-radius:8px;padding:5px 10px;font-size:14px;color:var(--mute)}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ctx{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.line{display:flex;align-items:flex-end;gap:8px}#go:hover{color:var(--acc)}
+#bar{display:flex;align-items:center;gap:4px;margin-top:6px}#bar select,#bar button{background:none;border:0;border-radius:7px;padding:4px 6px;font-size:14px;color:var(--mute)}#bar button{display:flex}
+#bar select{appearance:none;field-sizing:content;min-width:0;text-overflow:ellipsis}#bar select:hover,#bar button:hover{background:var(--me);color:var(--ink)}#bar option{background:var(--card);color:var(--ink)}#model{margin-left:auto}
+#atts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#atts:empty{display:none}#atts .chip,.me .chip{background:var(--bg);border-color:var(--line);color:var(--ink);font-size:13px;padding:4px 8px}#atts .chip{padding-right:4px}
+#atts img{height:36px;display:block;border-radius:5px}.x{background:none;border:0;padding:3px;display:flex;color:var(--mute)}.x:hover{color:var(--bad)}.x .ic{width:13px;height:13px}
+.me .fs{display:flex;flex-wrap:wrap;gap:6px}.me .fs:not(:first-child){margin-top:8px}
+#drop{position:fixed;inset:10px;z-index:7;display:grid;place-content:center;border:2px dashed var(--acc);border-radius:14px;background:var(--bg);opacity:.93;font-size:19px;font-weight:600;pointer-events:none}
+@media(max-width:800px){body{grid-template-columns:210px 1fr}}
+.brand .x{margin-left:auto;padding:5px}.brand .x:hover{color:var(--acc)}.brand .x .ic{width:17px;height:17px}
+dialog{width:min(380px,90vw);border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:20px}dialog::backdrop{background:#0006}
+dialog h2{font-size:18px;color:var(--ink);margin-bottom:16px}dialog .btns{justify-content:flex-end;margin-top:20px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 6px}
+#go,#stop{background:none;border:0;padding:6px;color:var(--mute);display:flex}#stop:hover{color:var(--bad)}
+.me.wait{border:1px dashed var(--mute)}.me.lost{opacity:.65}.me .st{display:block;margin-top:6px}
+dialog.panel{width:min(760px,94vw);height:min(660px,90vh);max-height:none;flex-direction:column;gap:12px}dialog.panel[open]{display:flex}
+.panel h2{margin:0}.panel h3{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 4px}.panel h3:first-child{margin-top:0}.panel .x{padding:5px}.panel .x .ic{width:16px;height:16px}
+.panel input{width:100%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.list{flex:1;overflow:auto;min-height:0;margin:0 -8px;padding:0 8px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.it>div{flex:1;min-width:0;overflow-wrap:anywhere}.it b{font-weight:600}.it small{display:block}
+.it .d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.it button{flex:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:6px 10px;color:var(--mute)}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.find{display:flex;gap:8px}.find select{max-width:45%}
+
+/* ---- movimiento ---- */
+.spark{width:1em;height:1em;fill:#2f9e8f;display:block;flex:none}
+.brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;padding:0 2px}.brand .spark{font-size:24px;transition:transform .9s cubic-bezier(.2,1.6,.4,1)}.brand:hover .spark{transform:rotate(180deg) scale(1.15)}
+button,select{transition:transform .16s,border-color .2s,background-color .2s,box-shadow .25s}button:not(:disabled):active{transform:scale(.95)}
+.pri:not(:disabled):hover{box-shadow:0 5px 18px -5px var(--acc);transform:translateY(-1px)}
+#hist button:hover{transform:translateX(3px)}#hist.intro button{animation:side .45s both cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--n)*35ms)}
+main{position:relative;overflow:hidden}#log,#comp,#think{position:relative;z-index:1}
+.aur{position:absolute;border-radius:50%;pointer-events:none;opacity:0;transition:opacity 1.2s;width:640px;height:640px}
+.a1{background:radial-gradient(closest-side,#2f9e8f55,transparent);right:-140px;top:-220px;animation:drift 19s infinite alternate ease-in-out}
+.a2{background:radial-gradient(closest-side,#e0a33e3d,transparent);left:-200px;bottom:-240px;animation:drift 25s infinite alternate-reverse ease-in-out}
+main:has(#hero) .aur{opacity:1}main:not(:has(#hero)) .aur{animation-play-state:paused}
+#log>*{animation:rise .42s both cubic-bezier(.2,.8,.2,1)}#log.still>*,#log>.old{animation:none}#log>.me{animation-name:mine}#log>.ask{animation:pop .5s both cubic-bezier(.2,1.5,.4,1)}
+#hero>*{animation:rise .7s both cubic-bezier(.2,.8,.2,1)}#hero>:nth-child(2){animation-delay:.09s}#hero>:nth-child(3){animation-delay:.18s}#hero>:nth-child(4){animation-delay:.27s}
+#hero .logo{font-size:84px;width:84px;margin-bottom:20px;cursor:pointer}#hero .logo .spark{animation:breathe 5s infinite ease-in-out}#hero .logo.spin{rotate:360deg;transition:rotate 1s cubic-bezier(.3,1.5,.5,1)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.chips button{border-radius:18px;padding:7px 15px}.chips button:hover{border-color:var(--acc);transform:translateY(-2px)}
+#box{position:relative;transition:border-color .25s,box-shadow .3s}#box:focus-within{box-shadow:0 8px 32px -14px var(--acc)}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+#box.busy::before{content:"";position:absolute;inset:-2px;border-radius:13px;padding:2px;background:conic-gradient(from var(--a),transparent 55%,#2f9e8f,#e0a33e,transparent);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:turn 2.4s linear infinite;pointer-events:none}
+#think{max-width:760px;width:calc(100% - 40px);margin:0 auto 10px;display:flex;align-items:center;gap:9px;color:var(--mute);font-size:13.5px;animation:rise .3s both}#think .spark{font-size:20px;animation:think 2.2s infinite cubic-bezier(.6,0,.3,1)}
+#word{animation:rise .35s both}.lim i{transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bit{position:fixed;z-index:8;font-size:14px;pointer-events:none}
+#splash{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:20px;font-size:27px;font-weight:600;transition:opacity .45s,visibility .45s}
+#splash .spark{font-size:128px;overflow:visible;stroke:#2f9e8f;stroke-width:3;stroke-dasharray:1;animation:draw 1s both ease-in-out,land 1.2s both cubic-bezier(.2,1.3,.4,1)}
+#splash span span{display:inline-block;white-space:pre;animation:letter .5s both cubic-bezier(.2,1.4,.4,1);animation-delay:calc(.45s + var(--n)*28ms)}
+#splash.off{opacity:0;visibility:hidden}#splash.off .spark{transition:scale .45s ease-in;scale:3.2}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes mine{from{opacity:0;transform:translateY(26px) scale(.97)}}@keyframes pop{from{opacity:0;transform:scale(.93)}}
+@keyframes side{from{opacity:0;transform:translateX(-16px)}}@keyframes drift{to{transform:translate(110px,90px) scale(1.2)}}
+@keyframes breathe{50%{transform:scale(1.07) rotate(9deg)}}@keyframes turn{to{--a:360deg}}@keyframes think{50%{transform:rotate(180deg) scale(.72)}to{transform:rotate(360deg)}}
+@keyframes draw{from{stroke-dashoffset:1;fill-opacity:0}60%{fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}@keyframes land{from{transform:rotate(-150deg) scale(.45)}}@keyframes letter{from{opacity:0;transform:translateY(20px)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg hidden><symbol id="lg" viewBox="0 0 248 248"><path pathLength="1" fill-rule="evenodd" d="M40 44h168v96a84 84 0 0 1-168 0zM72 78h104v20H72z"/></symbol>
+<symbol id="i-pc" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="7.5" rx="1"/><path d="M1.5 13h13"/></symbol>
+<symbol id="i-dir" viewBox="0 0 16 16"><path d="M2 12V4a1 1 0 0 1 1-1h3.2l1.6 2H13a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-git" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="4.5" r="1.5"/><path d="M4.5 5v6M11.5 6c0 3-7 1.5-7 4"/></symbol>
+<symbol id="i-file" viewBox="0 0 16 16"><path d="M9 2H4.5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5.5zM9 2v3.5h3.5"/></symbol>
+<symbol id="i-set" viewBox="0 0 16 16"><path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6"/><circle cx="10" cy="4.5" r="2"/><circle cx="6" cy="11.5" r="2"/></symbol>
+<symbol id="i-skill" viewBox="0 0 16 16"><path d="M8 2l1.6 4.4L14 8l-4.4 1.6L8 14l-1.6-4.4L2 8l4.4-1.6z"/></symbol><symbol id="i-plug" viewBox="0 0 16 16"><path d="M5.5 2v3M10.5 2v3M4 5h8v2.5a4 4 0 0 1-8 0zM8 11.5V14"/></symbol>
+<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol><symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+<symbol id="i-enter" viewBox="0 0 16 16"><path d="M13.5 4v4a1.5 1.5 0 0 1-1.5 1.5H3M6 6.5l-3 3 3 3"/></symbol><symbol id="i-stop" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></symbol></svg>
+<div id="drop" hidden data-t="drop"></div>
+<dialog id="prefs" aria-labelledby="prefst"><h2 id="prefst" data-t="settings"></h2><div class="row"><label for="lang" data-t="language"></label><select id="lang"></select></div><div class="btns"><button id="prefsx" class="pri" data-t="close"></button></div></dialog>
+<dialog id="skp" class="panel" aria-labelledby="skt"><div class="row"><h2 id="skt" data-t="skills"></h2><button class="x" data-close data-tt="close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<input id="skq" type="search" autofocus><div id="skl" class="list"></div></dialog>
+<dialog id="plp" class="panel" aria-labelledby="plt"><div class="row"><h2 id="plt" data-t="plugins"></h2><button class="x" data-close data-tt="close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<div class="tabs" role="tablist"><button role="tab" data-tab="available" data-t="tAvail"></button><button role="tab" data-tab="installed" data-t="tInst"></button><button role="tab" data-tab="markets" data-t="tMark"></button></div>
+<div class="find" id="plf"><input id="plq" type="search" autofocus><select id="plm" data-tt="tMark"></select></div>
+<form class="find" id="pla"><input id="plu" autocomplete="off" spellcheck="false"><button class="pri" data-t="add"></button></form>
+<div id="pls" class="note" role="status"></div><div id="pll" class="list"></div></dialog>
+<div id="splash"><svg class="spark"><use href="#lg"/></svg><span id="title" aria-label="PocketDesk"></span></div>
+<aside>
+  <div class="brand"><svg class="spark"><use href="#lg"/></svg>PocketDesk<button class="x" id="set" data-tt="settings"><svg class="ic"><use href="#i-set"/></svg></button></div>
+  <button id="new" class="pri" data-t="newChat"></button>
+  <div class="two"><button id="skb"><svg class="ic"><use href="#i-skill"/></svg><span data-t="skills"></span></button><button id="plb"><svg class="ic"><use href="#i-plug"/></svg><span data-t="plugins"></span></button></div>
+  <h2 data-t="history"></h2><div id="hist"></div>
+  <section id="usage"><div class="row"><h2 data-t="usage"></h2><button class="sm" id="ref" data-t="refresh"></button></div><div id="lims"></div><div id="cost" class="mute num" style="margin-top:9px"></div></section>
+  <section id="acct"><div class="row"><span id="who" class="mute"></span><button class="sm" id="out" data-t="signOut" hidden></button></div>
+  <div class="row" id="updrow" style="margin-top:8px"><span class="mute" id="ver"></span><button class="sm" id="upd" data-t="updEngine"></button></div></section>
+</aside>
+<main><div class="aur a1"></div><div class="aur a2"></div><div id="log" aria-live="polite"></div>
+<div id="think" hidden><svg class="spark"><use href="#lg"/></svg><span id="word"></span><span id="secs" class="num"></span></div>
+<div id="comp"><div id="ctx">
+  <span class="chip"><svg class="ic"><use href="#i-pc"/></svg><span>Local</span></span>
+  <button class="chip" id="cwd"><svg class="ic"><use href="#i-dir"/></svg><span></span></button>
+  <span class="chip" id="branch" data-tt="branch" hidden><svg class="ic"><use href="#i-git"/></svg><span></span></span>
+</div>
+<div id="box"><div id="atts"></div><div class="line">
+<textarea id="in" rows="1"></textarea>
+<button id="stop" data-tt="stop" hidden><svg class="ic"><use href="#i-stop"/></svg></button>
+<button id="go" data-tt="send"><svg class="ic"><use href="#i-enter"/></svg></button></div></div>
+<div id="bar">
+  <select id="mode" data-tt="perms"><option value="default" data-t="mDefault"></option><option value="acceptEdits" data-t="mEdits"></option><option value="plan" data-t="mPlan"></option></select>
+  <button id="att" data-tt="attach"><svg class="ic"><use href="#i-plus"/></svg></button>
+  <select id="effort" data-tt="effort"></select>
+  <select id="model" data-tt="model"></select>
+</div></div></main>
+<script nonce="__NONCE__">
+const $=i=>document.getElementById(i),host=o=>chrome.webview.postMessage(o);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let S={model:'',effort:'',mode:'default',cwd:'',lang:'en'},st={},acct=null,heroF=null,models=[],busy=false,session=null,seq=0,pend={},cards={},asks={},imgs=[],files=[],cur=null,streamed=new Set,shown=false,loggedIn=false,resuming=null;
+const log=$('log');
+
+/* ---- idiomas: cada texto en el mismo orden que LANGS; {0} y {1} se sustituyen ---- */
+const LANGS={en:'English',es:'Español',fr:'Français',de:'Deutsch',it:'Italiano',pt:'Português'};
+const STR={
+settings:["Settings","Ajustes","Paramètres","Einstellungen","Impostazioni","Configurações"],
+language:["Language","Idioma","Langue","Sprache","Lingua","Idioma"],
+close:["Close","Cerrar","Fermer","Schließen","Chiudi","Fechar"],
+newChat:["New conversation","Nueva conversación","Nouvelle conversation","Neue Unterhaltung","Nuova conversazione","Nova conversa"],
+history:["History","Historial","Historique","Verlauf","Cronologia","Histórico"],
+noChats:["No conversations yet.","Aún no hay conversaciones.","Aucune conversation pour l'instant.","Noch keine Unterhaltungen.","Ancora nessuna conversazione.","Ainda não há conversas."],
+usage:["Usage","Uso","Utilisation","Nutzung","Utilizzo","Uso"],
+refresh:["Refresh","Actualizar","Actualiser","Aktualisieren","Aggiorna","Atualizar"],
+connecting:["Connecting…","Conectando…","Connexion…","Verbinden…","Connessione…","Conectando…"],
+connected:["Connected","Conectado","Connecté","Verbunden","Connesso","Conectado"],
+signedOut:["Not signed in","Sin sesión","Non connecté","Nicht angemeldet","Accesso non effettuato","Sem sessão"],
+signOut:["Sign out","Salir","Déconnexion","Abmelden","Esci","Sair"],
+updEngine:["Update engine","Actualizar motor","Mettre à jour le moteur","Engine aktualisieren","Aggiorna motore","Atualizar motor"],
+branch:["Git branch","Rama de git","Branche git","Git-Branch","Branch git","Branch do git"],
+ph:["Message Claude","Escribe a Claude","Écrivez à Claude","Nachricht an Claude","Scrivi a Claude","Escreva para o Claude"],
+msg:["Message","Mensaje","Message","Nachricht","Messaggio","Mensagem"],
+send:["Send","Enviar","Envoyer","Senden","Invia","Enviar"],
+stop:["Stop","Detener","Arrêter","Stoppen","Interrompi","Parar"],
+perms:["Permissions","Permisos","Autorisations","Berechtigungen","Autorizzazioni","Permissões"],
+mDefault:["Ask first","Preguntar antes","Demander avant","Vorher fragen","Chiedi prima","Perguntar antes"],
+mEdits:["Accept edits","Aceptar ediciones","Accepter les modifications","Änderungen annehmen","Accetta modifiche","Aceitar edições"],
+mPlan:["Plan only","Solo planificar","Planifier seulement","Nur planen","Solo pianificazione","Só planejar"],
+attach:["Attach files","Adjuntar archivos","Joindre des fichiers","Dateien anhängen","Allega file","Anexar arquivos"],
+drop:["Drop files to attach them","Suelta los archivos para adjuntarlos","Déposez les fichiers pour les joindre","Dateien zum Anhängen ablegen","Rilascia i file per allegarli","Solte os arquivos para anexá-los"],
+model:["Model","Modelo","Modèle","Modell","Modello","Modelo"],
+defaultM:["Default ({0})","Predeterminado ({0})","Par défaut ({0})","Standard ({0})","Predefinito ({0})","Padrão ({0})"],
+effort:["Effort","Esfuerzo","Effort","Aufwand","Impegno","Esforço"],
+e_auto:["auto","auto","auto","auto","auto","auto"],
+e_low:["low","bajo","faible","niedrig","basso","baixo"],
+e_medium:["medium","medio","moyen","mittel","medio","médio"],
+e_high:["high","alto","élevé","hoch","alto","alto"],
+e_xhigh:["very high","muy alto","très élevé","sehr hoch","molto alto","muito alto"],
+e_max:["maximum","máximo","maximal","maximal","massimo","máximo"],
+copy:["Copy","Copiar","Copier","Kopieren","Copia","Copiar"],
+copied:["Copied","Copiado","Copié","Kopiert","Copiato","Copiado"],
+image:["Attached image {0}","Imagen adjunta {0}","Image jointe {0}","Angehängtes Bild {0}","Immagine allegata {0}","Imagem anexada {0}"],
+remove:["Remove","Quitar","Retirer","Entfernen","Rimuovi","Remover"],
+cut:["(truncated)","(recortado)","(tronqué)","(gekürzt)","(troncato)","(cortado)"],
+words:["Thinking|Mulling it over|Connecting the dots|Weaving ideas|Polishing details|Cooking up an answer","Pensando|Dándole vueltas|Atando cabos|Hilando ideas|Puliendo detalles|Cocinando la respuesta","Réflexion|Je retourne la question|Je relie les points|Je tisse des idées|Je peaufine les détails|Je mijote une réponse","Denke nach|Wäge ab|Verknüpfe Punkte|Spinne Ideen|Feile an Details|Bereite die Antwort zu","Sto pensando|Ci rifletto|Unisco i puntini|Intreccio idee|Rifinisco i dettagli|Preparo la risposta","Pensando|Refletindo|Ligando os pontos|Tecendo ideias|Polindo detalhes|Preparando a resposta"],
+hiT:["What are we working on?","¿En qué trabajamos?","Sur quoi travaillons-nous ?","Woran arbeiten wir?","Su cosa lavoriamo?","No que vamos trabalhar?"],
+hiP:["Claude can read the chosen folder. It will ask for permission before changing files or running commands.","Claude puede leer la carpeta elegida. Te pedirá permiso antes de modificar archivos o ejecutar comandos.","Claude peut lire le dossier choisi. Il demandera l'autorisation avant de modifier des fichiers ou d'exécuter des commandes.","Claude kann den gewählten Ordner lesen. Vor dem Ändern von Dateien oder Ausführen von Befehlen wird um Erlaubnis gefragt.","Claude può leggere la cartella scelta. Chiederà il permesso prima di modificare file o eseguire comandi.","O Claude pode ler a pasta escolhida. Ele pedirá permissão antes de modificar arquivos ou executar comandos."],
+c1:["Summarize this folder","Resumir esta carpeta","Résumer ce dossier","Diesen Ordner zusammenfassen","Riassumi questa cartella","Resumir esta pasta"],
+q1:["Summarize what is in this folder and what it is for.","Resume qué hay en esta carpeta y para qué sirve.","Résume le contenu de ce dossier et à quoi il sert.","Fasse zusammen, was in diesem Ordner ist und wozu es dient.","Riassumi cosa c'è in questa cartella e a cosa serve.","Resuma o que há nesta pasta e para que serve."],
+c2:["Write an email","Escribir un correo","Écrire un e-mail","Eine E-Mail schreiben","Scrivi un'e-mail","Escrever um e-mail"],
+q2:["Help me write an email about ","Ayúdame a escribir un correo sobre ","Aide-moi à écrire un e-mail sur ","Hilf mir, eine E-Mail zu schreiben über ","Aiutami a scrivere un'e-mail su ","Ajude-me a escrever um e-mail sobre "],
+c3:["Explain a topic","Explicarme un tema","Expliquer un sujet","Ein Thema erklären","Spiegami un argomento","Explicar um tema"],
+q3:["Explain in simple terms ","Explícame de forma sencilla ","Explique-moi simplement ","Erkläre mir einfach ","Spiegami in modo semplice ","Explique de forma simples "],
+c4:["Create a program","Crear un programa","Créer un programme","Ein Programm erstellen","Crea un programma","Criar um programa"],
+q4:["Create a program that ","Crea un programa que ","Crée un programme qui ","Erstelle ein Programm, das ","Crea un programma che ","Crie um programa que "],
+inT:["Sign in to get started","Inicia sesión para empezar","Connectez-vous pour commencer","Zum Starten anmelden","Accedi per iniziare","Inicie sessão para começar"],
+inP:["Your browser and a console window will open. If the browser gives you a code, paste it into the console.","Se abrirá el navegador y una ventana de consola. Si el navegador te da un código, pégalo en la consola.","Le navigateur et une fenêtre de console vont s'ouvrir. Si le navigateur vous donne un code, collez-le dans la console.","Der Browser und ein Konsolenfenster werden geöffnet. Zeigt der Browser einen Code an, füge ihn in die Konsole ein.","Si apriranno il browser e una finestra della console. Se il browser ti dà un codice, incollalo nella console.","O navegador e uma janela de console serão abertos. Se o navegador fornecer um código, cole-o no console."],
+inC:["Use Anthropic Console (API billing)","Usar Anthropic Console (pago por API)","Utiliser Anthropic Console (facturation API)","Anthropic Console verwenden (API-Abrechnung)","Usa Anthropic Console (fatturazione API)","Usar o Anthropic Console (cobrança por API)"],
+noEngT:["The Claude engine is missing","Falta el motor de Claude","Le moteur Claude est absent","Die Claude-Engine fehlt","Manca il motore di Claude","Falta o motor do Claude"],
+noEngP:["It is downloaded once from Anthropic's official npm registry and stored next to this program. No administrator rights needed. It takes about 330 MB.","Se descarga una sola vez desde el registro oficial de Anthropic en npm y se guarda junto a este programa. No necesita administrador. Ocupa unos 330 MB.","Il est téléchargé une seule fois depuis le registre npm officiel d'Anthropic et enregistré à côté de ce programme. Aucun droit d'administrateur requis. Environ 330 Mo.","Sie wird einmalig aus dem offiziellen npm-Paket von Anthropic geladen und neben diesem Programm gespeichert. Keine Administratorrechte nötig. Etwa 330 MB.","Viene scaricato una sola volta dal registro npm ufficiale di Anthropic e salvato accanto a questo programma. Non servono diritti di amministratore. Occupa circa 330 MB.","É baixado uma única vez do registro npm oficial da Anthropic e salvo junto a este programa. Não precisa de administrador. Ocupa cerca de 330 MB."],
+download:["Download","Descargar","Télécharger","Herunterladen","Scarica","Baixar"],
+downloading:["Downloading: {0}","Descargando: {0}","Téléchargement : {0}","Wird heruntergeladen: {0}","Download: {0}","Baixando: {0}"],
+verifying:["Verifying and unpacking","Verificando y descomprimiendo","Vérification et décompression","Wird geprüft und entpackt","Verifica ed estrazione","Verificando e descompactando"],
+dlErr:["Download failed: {0}","No se pudo descargar: {0}","Échec du téléchargement : {0}","Download fehlgeschlagen: {0}","Download non riuscito: {0}","Falha ao baixar: {0}"],
+updErr:["Update failed: {0}","No se pudo actualizar: {0}","Échec de la mise à jour : {0}","Aktualisierung fehlgeschlagen: {0}","Aggiornamento non riuscito: {0}","Falha ao atualizar: {0}"],
+updQ:["The latest engine version will be downloaded. The current conversation stays saved in the history.","Se descargará la última versión del motor. La conversación actual queda guardada en el historial.","La dernière version du moteur sera téléchargée. La conversation actuelle reste enregistrée dans l'historique.","Die neueste Engine-Version wird heruntergeladen. Die aktuelle Unterhaltung bleibt im Verlauf gespeichert.","Verrà scaricata l'ultima versione del motore. La conversazione attuale resta salvata nella cronologia.","A versão mais recente do motor será baixada. A conversa atual fica salva no histórico."],
+outQ:["Sign out?","¿Cerrar sesión?","Se déconnecter ?","Abmelden?","Uscire dall'account?","Encerrar a sessão?"],
+outSharedQ:["Sign out? This also signs you out of Claude Code in this folder.","¿Cerrar sesión? También se cerrará en Claude Code de esta carpeta.","Se déconnecter ? Vous serez aussi déconnecté de Claude Code dans ce dossier.","Abmelden? Du wirst auch bei Claude Code in diesem Ordner abgemeldet.","Uscire dall'account? Verrà chiusa anche la sessione di Claude Code in questa cartella.","Encerrar a sessão? Ela também será encerrada no Claude Code desta pasta."],
+useErr:["Could not check usage.","No se pudo consultar el uso.","Impossible de consulter l'utilisation.","Nutzung konnte nicht abgerufen werden.","Impossibile verificare l'utilizzo.","Não foi possível consultar o uso."],
+lim5h:["5-hour session","Sesión de 5 horas","Session de 5 heures","5-Stunden-Sitzung","Sessione di 5 ore","Sessão de 5 horas"],
+limAll:["Week, all models","Semana, todos los modelos","Semaine, tous les modèles","Woche, alle Modelle","Settimana, tutti i modelli","Semana, todos os modelos"],
+limWeek:["Week, {0}","Semana, {0}","Semaine, {0}","Woche, {0}","Settimana, {0}","Semana, {0}"],
+renews:["Resets: {0}","Se renueva: {0}","Réinitialisation : {0}","Zurückgesetzt: {0}","Si rinnova: {0}","Renova em: {0}"],
+noLimits:["Your account does not report plan limits.","Tu cuenta no informa de límites de plan.","Votre compte n'indique pas de limites de forfait.","Dein Konto meldet keine Planlimits.","Il tuo account non riporta limiti del piano.","Sua conta não informa limites do plano."],
+inLimits:["Sign in to see your limits.","Inicia sesión para ver tus límites.","Connectez-vous pour voir vos limites.","Melde dich an, um deine Limits zu sehen.","Accedi per vedere i tuoi limiti.","Inicie sessão para ver seus limites."],
+cost:["Conversation: {0} tokens, equivalent to {1} on the API","Conversación: {0} tokens, equivale a {1} en API","Conversation : {0} tokens, soit {1} via l'API","Unterhaltung: {0} Tokens, entspricht {1} über die API","Conversazione: {0} token, equivalenti a {1} via API","Conversa: {0} tokens, equivale a {1} na API"],
+outTok:["{0}: {1} output tokens","{0}: {1} tokens de salida","{0} : {1} tokens de sortie","{0}: {1} Ausgabe-Tokens","{0}: {1} token di output","{0}: {1} tokens de saída"],
+engineV:["Engine {0}","Motor {0}","Moteur {0}","Engine {0}","Motore {0}","Motor {0}"],
+compacted:["Conversation summarized to free up context.","Conversación resumida para liberar contexto.","Conversation résumée pour libérer du contexte.","Unterhaltung zusammengefasst, um Kontext freizugeben.","Conversazione riassunta per liberare contesto.","Conversa resumida para liberar contexto."],
+stopped:["Stopped.","Detenido.","Arrêté.","Gestoppt.","Interrotto.","Interrompido."],
+endErr:["The response ended with an error.","La respuesta terminó con un error.","La réponse s'est terminée par une erreur.","Die Antwort endete mit einem Fehler.","La risposta è terminata con un errore.","A resposta terminou com um erro."],
+closed:["The engine has closed. {0}","El motor se ha cerrado. {0}","Le moteur s'est arrêté. {0}","Die Engine wurde beendet. {0}","Il motore si è chiuso. {0}","O motor foi encerrado. {0}"],
+reconnect:["Reconnect","Reconectar","Reconnecter","Neu verbinden","Riconnetti","Reconectar"],
+other:["Other answer","Otra respuesta","Autre réponse","Andere Antwort","Altra risposta","Outra resposta"],
+reply:["Reply","Responder","Répondre","Antworten","Rispondi","Responder"],
+skip:["Skip","Omitir","Ignorer","Überspringen","Salta","Pular"],
+planQ:["Approve this plan?","¿Apruebas este plan?","Approuver ce plan ?","Diesen Plan genehmigen?","Approvi questo piano?","Aprovar este plano?"],
+allowQ:["Allow {0}?","¿Permitir {0}?","Autoriser {0} ?","{0} erlauben?","Consentire {0}?","Permitir {0}?"],
+approve:["Approve","Aprobar","Approuver","Genehmigen","Approva","Aprovar"],
+once:["Allow once","Permitir una vez","Autoriser une fois","Einmal erlauben","Consenti una volta","Permitir uma vez"],
+always:["Always allow","Permitir siempre","Toujours autoriser","Immer erlauben","Consenti sempre","Permitir sempre"],
+alwaysP:["\"Always allow\" applies to: {0}","«Permitir siempre» se aplica a: {0}","« Toujours autoriser » s'applique à : {0}","„Immer erlauben“ gilt für: {0}","\"Consenti sempre\" si applica a: {0}","\"Permitir sempre\" se aplica a: {0}"],
+allEdits:["accept all edits in this conversation","aceptar todas las ediciones en esta conversación","accepter toutes les modifications dans cette conversation","alle Änderungen in dieser Unterhaltung annehmen","accettare tutte le modifiche in questa conversazione","aceitar todas as edições nesta conversa"],
+keepPlan:["Keep planning","Seguir planificando","Continuer à planifier","Weiter planen","Continua a pianificare","Continuar planejando"],
+deny:["Deny","Denegar","Refuser","Ablehnen","Nega","Negar"],
+pick:["Choose folder","Elegir carpeta","Choisir un dossier","Ordner wählen","Scegli cartella","Escolher pasta"],
+change:["Change folder","Cambiar carpeta","Changer de dossier","Ordner wechseln","Cambia cartella","Trocar pasta"],
+pickP:["Choose a folder you trust. Claude will be able to read it and, with your permission, change it.","Elige una carpeta en la que confíes. Claude podrá leerla y, con tu permiso, modificarla.","Choisissez un dossier de confiance. Claude pourra le lire et, avec votre autorisation, le modifier.","Wähle einen Ordner, dem du vertraust. Claude kann ihn lesen und mit deiner Erlaubnis ändern.","Scegli una cartella di cui ti fidi. Claude potrà leggerla e, con il tuo permesso, modificarla.","Escolha uma pasta em que confie. O Claude poderá lê-la e, com sua permissão, modificá-la."],
+modelErr:["Could not change the model: {0}","No se pudo cambiar de modelo: {0}","Impossible de changer de modèle : {0}","Modell konnte nicht gewechselt werden: {0}","Impossibile cambiare modello: {0}","Não foi possível trocar o modelo: {0}"],
+effortErr:["Could not change the effort: {0}","No se pudo cambiar el esfuerzo: {0}","Impossible de changer l'effort : {0}","Aufwand konnte nicht geändert werden: {0}","Impossibile cambiare l'impegno: {0}","Não foi possível mudar o esforço: {0}"],
+modeErr:["Could not change the mode: {0}","No se pudo cambiar el modo: {0}","Impossible de changer le mode : {0}","Modus konnte nicht geändert werden: {0}","Impossibile cambiare modalità: {0}","Não foi possível mudar o modo: {0}"],
+skills:["Skills","Skills","Skills","Skills","Skills","Skills"],
+plugins:["Plugins","Plugins","Plugins","Plugins","Plugin","Plugins"],
+added:["Added to the task. Claude will read it as soon as it can.","Añadido a la tarea. Claude lo leerá en cuanto pueda.","Ajouté à la tâche. Claude le lira dès que possible.","Zur Aufgabe hinzugefügt. Claude liest es so bald wie möglich.","Aggiunto all'attività. Claude lo leggerà appena possibile.","Adicionado à tarefa. O Claude vai ler assim que puder."],
+lost:["Not delivered","No entregado","Non remis","Nicht zugestellt","Non consegnato","Não entregue"],
+find:["Search","Buscar","Rechercher","Suchen","Cerca","Buscar"],
+use:["Use","Usar","Utiliser","Verwenden","Usa","Usar"],
+none:["Nothing found.","No se ha encontrado nada.","Aucun résultat.","Nichts gefunden.","Nessun risultato.","Nada encontrado."],
+gOffice:["Office and writing","Oficina y textos","Bureau et rédaction","Büro und Texte","Ufficio e testi","Escritório e textos"],
+gCode:["Programming","Programación","Programmation","Programmierung","Programmazione","Programação"],
+gData:["Data and files","Datos y archivos","Données et fichiers","Daten und Dateien","Dati e file","Dados e arquivos"],
+gLearn:["Design and learning","Diseño y aprendizaje","Design et apprentissage","Design und Lernen","Design e apprendimento","Design e aprendizado"],
+gOther:["From your plugins and account","De tus plugins y tu cuenta","De vos plugins et de votre compte","Aus deinen Plugins und deinem Konto","Dai tuoi plugin e dal tuo account","Dos seus plugins e da sua conta"],
+s_correo:["Emails|Write or answer an email, ready to send.","Correos|Redacta o responde un correo listo para enviar.","E-mails|Rédige un e-mail ou une réponse, prêt à envoyer.","E-Mails|Schreibt oder beantwortet eine versandfertige E-Mail.","E-mail|Scrive o risponde a un'e-mail pronta da inviare.","E-mails|Escreve ou responde um e-mail pronto para enviar."],
+s_resumir:["Summarize|Key points of a document or folder.","Resumir|Puntos clave de un documento o una carpeta.","Résumer|Points clés d'un document ou d'un dossier.","Zusammenfassen|Kernpunkte eines Dokuments oder Ordners.","Riassumere|Punti chiave di un documento o di una cartella.","Resumir|Pontos principais de um documento ou pasta."],
+s_acta:["Meeting minutes|Turn notes into decisions and tasks.","Acta de reunión|Convierte notas en decisiones y tareas.","Compte rendu|Transforme des notes en décisions et tâches.","Protokoll|Macht aus Notizen Beschlüsse und Aufgaben.","Verbale|Trasforma gli appunti in decisioni e attività.","Ata de reunião|Transforma notas em decisões e tarefas."],
+s_traducir:["Translate and proofread|Keeps the tone and the format.","Traducir y corregir|Conserva el tono y el formato.","Traduire et corriger|Conserve le ton et la mise en forme.","Übersetzen und korrigieren|Behält Ton und Format bei.","Tradurre e correggere|Mantiene il tono e il formato.","Traduzir e corrigir|Mantém o tom e o formato."],
+"s_revisar-codigo":["Review code|Finds real errors and security problems.","Revisar código|Busca errores reales y fallos de seguridad.","Relire du code|Trouve les vraies erreurs et les failles.","Code prüfen|Findet echte Fehler und Sicherheitslücken.","Rivedere codice|Trova errori reali e problemi di sicurezza.","Revisar código|Encontra erros reais e falhas de segurança."],
+"s_buscar-error":["Find a bug|Finds the cause of a failure and fixes it.","Buscar un error|Encuentra la causa de un fallo y lo corrige.","Trouver un bug|Trouve la cause d'une panne et la corrige.","Fehler suchen|Findet die Ursache eines Fehlers und behebt ihn.","Trovare un errore|Trova la causa di un problema e lo corregge.","Encontrar um erro|Encontra a causa de uma falha e a corrige."],
+"s_explicar-proyecto":["Explain a project|What it does, how it is organized and how to run it.","Explicar un proyecto|Qué hace, cómo se organiza y cómo se ejecuta.","Expliquer un projet|Ce qu'il fait, son organisation et son exécution.","Projekt erklären|Was es tut, wie es aufgebaut ist und wie es läuft.","Spiegare un progetto|Cosa fa, com'è organizzato e come si esegue.","Explicar um projeto|O que faz, como se organiza e como executar."],
+"s_crear-pruebas":["Create tests|Automated tests for existing code.","Crear pruebas|Pruebas automáticas para un código existente.","Créer des tests|Tests automatiques pour du code existant.","Tests erstellen|Automatische Tests für vorhandenen Code.","Creare test|Test automatici per codice esistente.","Criar testes|Testes automáticos para código existente."],
+"s_analizar-datos":["Analyze data|Statistics and trends from CSV or Excel files.","Analizar datos|Estadísticas y tendencias de archivos CSV o Excel.","Analyser des données|Statistiques et tendances de fichiers CSV ou Excel.","Daten analysieren|Statistiken und Trends aus CSV- oder Excel-Dateien.","Analizzare dati|Statistiche e tendenze da file CSV o Excel.","Analisar dados|Estatísticas e tendências de arquivos CSV ou Excel."],
+"s_ordenar-carpeta":["Tidy a folder|Proposes an order and asks before moving anything.","Ordenar una carpeta|Propone un orden y pregunta antes de mover nada.","Ranger un dossier|Propose un classement et demande avant de déplacer.","Ordner aufräumen|Schlägt eine Ordnung vor und fragt vor dem Verschieben.","Riordinare una cartella|Propone un ordine e chiede prima di spostare.","Organizar uma pasta|Propõe uma ordem e pergunta antes de mover."],
+"s_pagina-web":["Web page|A polished page ready to open in the browser.","Página web|Una página cuidada, lista para abrir en el navegador.","Page web|Une page soignée, prête à ouvrir dans le navigateur.","Webseite|Eine gepflegte Seite, direkt im Browser zu öffnen.","Pagina web|Una pagina curata, pronta da aprire nel browser.","Página web|Uma página caprichada, pronta para abrir no navegador."],
+s_aprender:["Learn|Teaches a topic step by step, with exercises.","Aprender|Enseña un tema paso a paso, con ejercicios.","Apprendre|Enseigne un sujet pas à pas, avec des exercices.","Lernen|Erklärt ein Thema Schritt für Schritt, mit Übungen.","Imparare|Insegna un argomento passo dopo passo, con esercizi.","Aprender|Ensina um tema passo a passo, com exercícios."],
+tAvail:["Available","Disponibles","Disponibles","Verfügbar","Disponibili","Disponíveis"],
+tInst:["Installed","Instalados","Installés","Installiert","Installati","Instalados"],
+tMark:["Catalogs","Catálogos","Catalogues","Kataloge","Cataloghi","Catálogos"],
+allMarks:["All catalogs","Todos los catálogos","Tous les catalogues","Alle Kataloge","Tutti i cataloghi","Todos os catálogos"],
+add:["Add","Añadir","Ajouter","Hinzufügen","Aggiungi","Adicionar"],
+addPh:["user/repository on GitHub, or https://…","usuario/repositorio de GitHub o https://…","utilisateur/dépôt GitHub ou https://…","Benutzer/Repository auf GitHub oder https://…","utente/repository GitHub o https://…","usuário/repositório do GitHub ou https://…"],
+addOff:["Add the official Anthropic catalog","Añadir el catálogo oficial de Anthropic","Ajouter le catalogue officiel d'Anthropic","Offiziellen Anthropic-Katalog hinzufügen","Aggiungi il catalogo ufficiale di Anthropic","Adicionar o catálogo oficial da Anthropic"],
+install:["Install","Instalar","Installer","Installieren","Installa","Instalar"],
+enable:["Turn on","Activar","Activer","Einschalten","Attiva","Ativar"],
+disable:["Turn off","Desactivar","Désactiver","Ausschalten","Disattiva","Desativar"],
+isOn:["On","Activado","Activé","Ein","Attivo","Ativado"],
+isOff:["Off","Desactivado","Désactivé","Aus","Disattivato","Desativado"],
+installs:["{0} installs","{0} instalaciones","{0} installations","{0} Installationen","{0} installazioni","{0} instalações"],
+loading:["Loading the catalog…","Cargando el catálogo…","Chargement du catalogue…","Katalog wird geladen…","Caricamento del catalogo…","Carregando o catálogo…"],
+working:["Working on {0}…","Procesando {0}…","Traitement de {0}…","{0} wird verarbeitet…","Elaborazione di {0}…","Processando {0}…"],
+done:["Done: {0}","Listo: {0}","Terminé : {0}","Fertig: {0}","Fatto: {0}","Pronto: {0}"],
+failed:["Could not complete {0}: {1}","No se pudo completar {0}: {1}","Impossible de terminer {0} : {1}","{0} fehlgeschlagen: {1}","Impossibile completare {0}: {1}","Não foi possível concluir {0}: {1}"],
+later:["It will be ready when Claude finishes the current task.","Estará disponible cuando Claude termine la tarea actual.","Disponible lorsque Claude aura terminé la tâche en cours.","Verfügbar, sobald Claude die aktuelle Aufgabe beendet hat.","Sarà disponibile quando Claude finirà l'attività in corso.","Estará disponível quando o Claude terminar a tarefa atual."],
+more:["Showing {0} of {1}. Search to narrow it down.","Se muestran {0} de {1}. Usa el buscador para acotar.","{0} sur {1} affichés. Affinez avec la recherche.","{0} von {1} angezeigt. Mit der Suche eingrenzen.","Mostrati {0} di {1}. Usa la ricerca per restringere.","Mostrando {0} de {1}. Use a busca para refinar."],
+noInst:["You have not installed any plugins yet.","Aún no has instalado plugins.","Vous n'avez pas encore installé de plugins.","Du hast noch keine Plugins installiert.","Non hai ancora installato plugin.","Você ainda não instalou plugins."],
+sharedP:["Plugins are shared with Claude Code in the linked folder.","Los plugins se comparten con Claude Code de la carpeta enlazada.","Les plugins sont partagés avec Claude Code du dossier lié.","Plugins werden mit Claude Code im verknüpften Ordner geteilt.","I plugin sono condivisi con Claude Code della cartella collegata.","Os plugins são compartilhados com o Claude Code da pasta vinculada."],
+noGit:["Git is not installed on this PC. Many plugins and catalogs need it.","Este PC no tiene Git. Muchos plugins y catálogos lo necesitan.","Git n'est pas installé sur ce PC. De nombreux plugins et catalogues en ont besoin.","Git ist auf diesem PC nicht installiert. Viele Plugins und Kataloge benötigen es.","Git non è installato su questo PC. Molti plugin e cataloghi lo richiedono.","O Git não está instalado neste PC. Muitos plugins e catálogos precisam dele."],
+instQ:["Install {0}?\n\nCatalog: {1}\nSource: {2}\n\nA plugin can run code on this PC with your permissions. Install it only if you trust its author.","¿Instalar {0}?\n\nCatálogo: {1}\nOrigen: {2}\n\nUn plugin puede ejecutar código en este PC con tus permisos. Instálalo solo si confías en su autor.","Installer {0} ?\n\nCatalogue : {1}\nSource : {2}\n\nUn plugin peut exécuter du code sur ce PC avec vos droits. Installez-le seulement si vous faites confiance à son auteur.","{0} installieren?\n\nKatalog: {1}\nQuelle: {2}\n\nEin Plugin kann auf diesem PC Code mit deinen Rechten ausführen. Installiere es nur, wenn du dem Autor vertraust.","Installare {0}?\n\nCatalogo: {1}\nOrigine: {2}\n\nUn plugin può eseguire codice su questo PC con i tuoi permessi. Installalo solo se ti fidi dell'autore.","Instalar {0}?\n\nCatálogo: {1}\nOrigem: {2}\n\nUm plugin pode executar código neste PC com suas permissões. Instale apenas se confiar no autor."],
+markQ:["Add the catalog {0}?\n\nNobody has reviewed it for this app. Add it only if you trust its author.","¿Añadir el catálogo {0}?\n\nNadie lo ha revisado para esta aplicación. Añádelo solo si confías en su autor.","Ajouter le catalogue {0} ?\n\nPersonne ne l'a vérifié pour cette application. Ajoutez-le seulement si vous faites confiance à son auteur.","Katalog {0} hinzufügen?\n\nEr wurde für diese App nicht geprüft. Füge ihn nur hinzu, wenn du dem Autor vertraust.","Aggiungere il catalogo {0}?\n\nNessuno lo ha verificato per questa app. Aggiungilo solo se ti fidi dell'autore.","Adicionar o catálogo {0}?\n\nNinguém o revisou para este aplicativo. Adicione apenas se confiar no autor."],
+remQ:["Remove {0}?","¿Quitar {0}?","Retirer {0} ?","{0} entfernen?","Rimuovere {0}?","Remover {0}?"],
+remMarkQ:["Remove the catalog {0}? The plugins installed from it are removed too.","¿Quitar el catálogo {0}? También se quitarán los plugins instalados desde él.","Retirer le catalogue {0} ? Les plugins installés depuis ce catalogue seront aussi retirés.","Katalog {0} entfernen? Die daraus installierten Plugins werden ebenfalls entfernt.","Rimuovere il catalogo {0}? Verranno rimossi anche i plugin installati da esso.","Remover o catálogo {0}? Os plugins instalados a partir dele também serão removidos."],
+xTime:["It took too long and was cancelled.","Ha tardado demasiado y se ha cancelado.","L'opération a pris trop de temps et a été annulée.","Es hat zu lange gedauert und wurde abgebrochen.","Ha impiegato troppo tempo ed è stato annullato.","Demorou demais e foi cancelado."],
+/* errores que envía Program.cs como "@clave detalle" */
+xDrop:["Some file is not saved on disk. Save it first and drag it again.","Algún archivo no está guardado en el disco. Guárdalo primero y vuelve a arrastrarlo.","Un fichier n'est pas enregistré sur le disque. Enregistrez-le d'abord, puis faites-le glisser à nouveau.","Eine Datei ist nicht auf der Festplatte gespeichert. Speichere sie zuerst und ziehe sie erneut hierher.","Un file non è salvato su disco. Salvalo prima e trascinalo di nuovo.","Algum arquivo não está salvo no disco. Salve-o primeiro e arraste-o novamente."],
+xValue:["Invalid value: {0}","Valor no válido: {0}","Valeur non valide : {0}","Ungültiger Wert: {0}","Valore non valido: {0}","Valor inválido: {0}"],
+xServer:["Unexpected response from the download server.","Respuesta inesperada del servidor de descargas.","Réponse inattendue du serveur de téléchargement.","Unerwartete Antwort vom Download-Server.","Risposta inattesa dal server di download.","Resposta inesperada do servidor de downloads."],
+xHash:["The download is corrupted (verification does not match). Try again.","La descarga está dañada (la verificación no coincide). Vuelve a intentarlo.","Le téléchargement est corrompu (la vérification ne correspond pas). Réessayez.","Der Download ist beschädigt (Prüfsumme stimmt nicht). Versuche es erneut.","Il download è danneggiato (la verifica non corrisponde). Riprova.","O download está corrompido (a verificação não confere). Tente novamente."],
+xPack:["The downloaded package does not contain {0}.","El paquete descargado no contiene {0}.","Le paquet téléchargé ne contient pas {0}.","Das heruntergeladene Paket enthält {0} nicht.","Il pacchetto scaricato non contiene {0}.","O pacote baixado não contém {0}."],
+xSession:["That conversation could not be found.","No se encuentra esa conversación.","Cette conversation est introuvable.","Diese Unterhaltung wurde nicht gefunden.","Impossibile trovare la conversazione.","Essa conversa não foi encontrada."]};
+const T=(k,...a)=>STR[k][Object.keys(LANGS).indexOf(S.lang)].replace(/\{(\d)\}/g,(_,n)=>a[n]??'').trim()+(/^q[234]$/.test(k)?' ':'');
+const hostErr=d=>{const m=/^@(\w+) ?([\s\S]*)$/.exec(d||'');return m&&STR[m[1]]?T(m[1],m[2]):d};
+const pct=n=>(n/100).toLocaleString(S.lang,{style:'percent'});
+const tip=(e,s)=>{e.title=s;e.setAttribute('aria-label',s)};
+function applyLang(){if(!LANGS[S.lang])S.lang='en';document.documentElement.lang=$('lang').value=S.lang;
+  for(const e of document.querySelectorAll('[data-t]'))e.textContent=T(e.dataset.t);for(const e of document.querySelectorAll('[data-tt]'))tip(e,T(e.dataset.tt));
+  $('in').placeholder=T('ph');$('in').setAttribute('aria-label',T('msg'));$('skq').placeholder=$('plq').placeholder=T('find');$('plu').placeholder=T('addPh');for(const i of['skq','plq','plu'])$(i).setAttribute('aria-label',$(i).placeholder);skills();plugins();for(const b of document.querySelectorAll('.copy'))b.textContent=T('copy');
+  if(engV)$('ver').textContent=T('engineV',engV);cwd();who();pics();if(models.length)fillModels();if($('hero')&&heroF)heroF()}
+let engV='';
+
+/* ---- markdown (todo se escapa antes de dar formato) ---- */
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function inline(s){const k=[];s=s.replace(/\u0000/g,'').replace(/(`+)([\s\S]*?[^`])\1(?!`)/g,(_,a,c)=>'\u0000'+(k.push('<code>'+esc(c)+'</code>')-1)+'\u0000');
+  s=esc(s).replace(/\[([^\]]+)\]\((https?:[^\s)]+)\)/g,(_,t,u)=>'\u0000'+(k.push('<a href="'+u+'">'+t+'</a>')-1)+'\u0000')
+  .replace(/https?:\/\/[^\s<\u0000]*[^\s<\u0000.,;:!?)]/g,u=>'\u0000'+(k.push('<a href="'+u+'">'+u+'</a>')-1)+'\u0000')
+  .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^\w*])\*([^\s*][^*]*?)\*(?!\w)/g,'$1<em>$2</em>').replace(/~~(.+?)~~/g,'<del>$1</del>');
+  for(let i=0;i<3;i++)s=s.replace(/\u0000(\d+)\u0000/g,(_,n)=>k[n]);return s}
+function md(src){const L=src.replace(/\r/g,'').split('\n');let h='',i=0,m;
+  const li=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+  const list=ind=>{const o=/\d/.test(L[i].match(li)[2]),n=parseInt(L[i].match(li)[2]);let r=o?'<ol start="'+n+'">':'<ul>';
+    while(i<L.length&&(m=L[i].match(li))&&m[1].length>=ind){if(m[1].length>ind+1){r+=list(m[1].length);continue}
+      if(/\d/.test(m[2])!==o)break;r+='<li>'+inline(m[3].replace(/^\[ \]/,'☐').replace(/^\[x\]/i,'☑'));i++;
+      while(i<L.length&&L[i].trim()&&!li.test(L[i])&&/^\s{2,}/.test(L[i])&&!/^\s*```/.test(L[i]))r+=' '+inline(L[i++].trim())}
+    return r+(o?'</ol>':'</ul>')};
+  const cells=r=>r.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>inline(c.trim()));
+  while(i<L.length){const l=L[i];
+    if(!l.trim()){i++;continue}
+    if(m=l.match(/^\s*(```+|~~~+)/)){const f=m[1];let c=[];i++;while(i<L.length&&!L[i].trim().startsWith(f))c.push(L[i++]);i++;h+='<div class="cb"><button class="sm copy">'+T('copy')+'</button><pre><code>'+esc(c.join('\n'))+'</code></pre></div>';continue}
+    if(m=l.match(/^(#{1,6})\s+(.*)/)){const n=Math.min(4,m[1].length);h+=`<h${n}>${inline(m[2])}</h${n}>`;i++;continue}
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){h+='<hr>';i++;continue}
+    if(/^\s*>/.test(l)){let c=[];while(i<L.length&&/^\s*>/.test(L[i]))c.push(L[i++].replace(/^\s*>\s?/,''));h+='<blockquote>'+md(c.join('\n'))+'</blockquote>';continue}
+    if(l.includes('|')&&/^\s*\|?\s*:?-+:?\s*(\|\s*:?-*:?\s*)+$/.test(L[i+1]||'')){h+='<table><tr>'+cells(l).map(c=>`<th>${c}</th>`).join('')+'</tr>';i+=2;while(i<L.length&&L[i].includes('|')){h+='<tr>'+cells(L[i++]).map(c=>`<td>${c}</td>`).join('')+'</tr>'}h+='</table>';continue}
+    if(m=l.match(li)){h+=list(m[1].length);continue}
+    let p=[l];i++;while(i<L.length&&L[i].trim()&&!/^\s*(```|~~~|#{1,6}\s|>)/.test(L[i])&&!li.test(L[i]))p.push(L[i++]);h+='<p>'+p.map(inline).join('<br>')+'</p>'}
+  return h}
+
+/* ---- registro ---- */
+function add(e){const down=log.scrollHeight-log.scrollTop-log.clientHeight<120;$('hero')?.remove();const w=log.querySelector(':scope>.wait');w?w.before(e):log.append(e);if(down)log.scrollTop=1e9;return e}
+const note=(t,bad)=>add(el('div',bad?'note err':'note',t));
+function ai(text){const d=el('div','ai');d.innerHTML=md(text);shown=true;return add(d)}
+const REFS=/(?:(?:^|\s+)@"[^"\n]+")+\s*$/;
+function me(text,pics){const r=(text.match(REFS)||[''])[0],d=el('div','me',text.slice(0,text.length-r.length));
+  if(r){const c=el('div','fs');for(const m of r.matchAll(/@"([^"]+)"/g))c.append(fileChip(m[1]));d.append(c)}
+  for(const p of pics||[]){const i=el('img');i.src=p;i.alt=T('image');d.append(i)}$('hero')?.remove();log.append(d);log.scrollTop=1e9;return d}
+const brief=(n,i)=>String(i.command||i.file_path||i.pattern||i.url||i.query||i.description||i.path||'').split('\n')[0];
+function detail(n,i){if(n==='Bash'||n==='PowerShell')return i.command||'';if(n==='Write')return i.file_path+'\n\n'+i.content;
+  if(n==='Edit')return i.file_path+'\n\n'+String(i.old_string).split('\n').map(x=>'- '+x).join('\n')+'\n'+String(i.new_string).split('\n').map(x=>'+ '+x).join('\n');return JSON.stringify(i,null,2)}
+function tool(b){const d=el('details');d.append(el('summary','',b.name+'  '+brief(b.name,b.input||{})),el('pre','',detail(b.name,b.input||{})));cards[b.id]=add(d);shown=true}
+function toolResult(b){const d=cards[b.tool_use_id];if(!d)return;const t=typeof b.content==='string'?b.content:(b.content||[]).map(c=>c.text||'['+c.type+']').join('\n');
+  if(t)d.append(el('pre','',t.length>20000?t.slice(0,20000)+'\n… '+T('cut'):t));if(b.is_error)d.classList.add('bad')}
+let raf=0;
+function delta(t){if(!cur){cur={e:ai(''),s:''}}cur.s+=t;if(!raf)raf=requestAnimationFrame(paint)}
+function paint(){raf=0;if(!cur)return;const down=log.scrollHeight-log.scrollTop-log.clientHeight<120;cur.e.innerHTML=md(cur.s);if(down)log.scrollTop=1e9}
+function endBlock(){if(raf){cancelAnimationFrame(raf)}paint();cur=null}
+
+/* ---- motor ---- */
+const raw=o=>host({c:'send',line:JSON.stringify(o)});
+function ctl(request,cb){const id='u'+ ++seq;pend[id]=cb||(()=>{});raw({type:'control_request',request_id:id,request})}
+let tick=0,since=0;
+function word(n){const w=$('word'),c=w.cloneNode(),WORDS=T('words').split('|');c.textContent=WORDS[n%WORDS.length]+'…';w.replaceWith(c)}
+function setBusy(b){$('stop').hidden=!b;$('box').classList.toggle('busy',b);$('think').hidden=!b;
+  if(b&&!busy){since=Date.now();word(0);$('secs').textContent='';clearInterval(tick);tick=setInterval(()=>{const s=Math.round((Date.now()-since)/1000);$('secs').textContent=s+' s';if(s%4===0)word(s/4)},1000)}
+  if(!b)clearInterval(tick);busy=b}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function svg(c,id){const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');s.setAttribute('class',c);u.setAttribute('href',id);s.append(u);return s}
+const spark=()=>svg('spark','#lg'),icon=n=>svg('ic','#i-'+n);
+function burst(e,n=10){if(calm.matches)return;const q=e.getBoundingClientRect();for(let i=0;i<n;i++){const b=el('div','bit'),a=Math.PI*2*i/n+Math.random()*.5,d=45+Math.random()*50;b.append(spark());b.style.left=q.left+q.width/2-7+'px';b.style.top=q.top+q.height/2-7+'px';document.body.append(b);
+  b.animate([{transform:'scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${200+Math.random()*200}deg) scale(1.1)`,opacity:0}],{duration:650+Math.random()*300,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>b.remove()}}
+[...'PocketDesk'].forEach((c,i)=>{const x=el('span','',c);x.style.setProperty('--n',i);$('title').append(x)});
+const born=Date.now();let lifted=false;function lift(){if(lifted)return;lifted=true;setTimeout(()=>{$('splash').classList.add('off');$('in').focus()},Math.max(0,1500-(Date.now()-born)))}
+setTimeout(lift,6000);$('splash').onclick=()=>$('splash').classList.add('off');
+function start(resume){giveBack();reloadDue=false;talked=!!resume;setBusy(false);cur=null;pend={};asks={};streamed.clear();session=resume||null;
+  host({c:'start',cwd:S.cwd,model:S.model,effort:S.effort,mode:S.mode,resume:resume||''})}
+function save(){host({c:'save',settings:S})}
+function hero(){log.textContent='';const d=el('div');d.id='hero';const l=el('div','logo');l.append(spark());l.onclick=()=>{burst(l,14);l.classList.remove('spin');l.offsetWidth;l.classList.add('spin')};d.append(l);log.append(d);lift();return d}
+function welcome(){heroF=welcome;const d=hero();d.append(el('h1','',T('hiT')),el('p','mute',T('hiP')));
+  const c=el('div','chips');for(const n of[1,2,3,4]){const b=el('button','',T('c'+n));b.onclick=()=>{const i=$('in');i.value=T('q'+n);grow();i.focus()};c.append(b)}d.append(c)}
+function login(){heroF=login;const d=hero();d.append(el('h1','',T('inT')),el('p','mute',T('inP')));
+  const b=el('div','btns'),c=el('button','pri',T('inC'));
+  c.onclick=()=>host({c:'auth',how:'console'});b.append(c);d.append(b)}
+function setup(err){heroF=()=>setup(err);const d=hero();d.append(el('h1','',T('noEngT')),el('p','mute',T('noEngP')));
+  if(err!=null)d.append(el('p','err',T('dlErr',hostErr(err))));const b=el('button','pri',T('download'));b.onclick=()=>downloading(d,b);d.append(b)}
+function downloading(d,b){heroF=null;b.remove();const p=el('progress');p.id='prog';p.max=100;p.value=0;d.append(p,el('p','mute num',''));d.lastChild.id='progt';host({c:'download'})}
+
+/* solo los modelos actuales: el motor marca los anteriores con «overflow» (se conserva el elegido si es uno de ellos) */
+const modelName=x=>x.value==='default'?T('defaultM',(x.description||'').split(' · ')[0]):x.displayName||x.value;
+function fillModels(){const m=$('model');m.textContent='';
+  for(const x of models){if(x.overflow&&x.value!==S.model)continue;const o=el('option','',modelName(x));o.value=x.value;o.title=x.description||'';m.append(o)}
+  m.value=S.model||'default';efforts()}
+function who(){const a=acct,w=$('who');w.textContent=!a?T('connecting'):loggedIn?a.subscriptionType||a.email||T('connected'):T('signedOut');w.title=a?.email||'';$('out').hidden=!loggedIn}
+function onInit(r){models=r.models||[];cmds=r.commands||[];skills();
+  if(S.model&&!models.some(x=>x.value===S.model))S.model='';fillModels();
+  const a=acct=r.account||{};loggedIn=!!(a.email||a.apiKeySource||(a.tokenSource&&a.tokenSource!=='none')||(a.apiProvider&&a.apiProvider!=='firstParty'));
+  who();
+  if(!loggedIn)login();else if(!log.children.length||$('hero'))welcome();usage()}
+function efforts(){const x=models.find(m=>m.value===(S.model||'default'))||{},e=$('effort'),l=x.supportedEffortLevels||[];e.textContent='';
+  const lab=v=>T('effort')+': '+(STR['e_'+v]?T('e_'+v):v),o=el('option','',lab('auto'));o.value='';e.append(o);for(const v of l){const o=el('option','',lab(v));o.value=v;e.append(o)}
+  if(!l.includes(S.effort))S.effort='';e.value=S.effort;e.hidden=!l.length}
+
+const when=t=>{const d=new Date(t),same=d.toDateString()===new Date().toDateString();return d.toLocaleString(S.lang,same?{hour:'2-digit',minute:'2-digit'}:{weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};
+const was={};
+function usage(){ctl({subtype:'get_usage'},(r,e)=>{const L=$('lims');L.textContent='';if(e){L.append(el('div','mute',T('useErr')));return}
+  const lim=r.rate_limits?.limits||[];
+  for(const x of lim){const s=x.scope?.model?.display_name||x.scope?.display_name||x.kind,n=x.kind==='session'?T('lim5h'):x.kind==='weekly_all'?T('limAll'):x.group==='weekly'?T('limWeek',s):s;
+    const d=el('div','lim '+(x.severity||'')),row=el('div','row'),bar=el('div','bar'),i=el('i'),pc=Math.min(100,x.percent);i.style.width=(was[n]||0)+'%';was[n]=pc;setTimeout(()=>i.style.width=pc+'%',lifted?30:1700);bar.append(i);row.append(el('span','',n),el('b','num',pct(x.percent)));d.append(row,bar);if(x.resets_at)d.append(el('small','',T('renews',when(x.resets_at))));L.append(d)}
+  if(!lim.length)L.append(el('div','mute',T(loggedIn?'noLimits':'inLimits')));
+  const s=r.session||{},mu=Object.entries(s.model_usage||{});let tk=0;for(const[,v]of mu)tk+=(v.inputTokens||0)+(v.outputTokens||0)+(v.cacheReadInputTokens||0)+(v.cacheCreationInputTokens||0);
+  $('cost').textContent=mu.length?T('cost',tk.toLocaleString(S.lang),(s.total_cost_usd||0).toLocaleString(S.lang,{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:3})):'';
+  $('cost').title=mu.map(([k,v])=>T('outTok',k,v.outputTokens)).join('\n')})}
+
+function engine(o){
+  if(o.type==='control_response'){const r=o.response,f=pend[r.request_id];delete pend[r.request_id];if(f)f(r.response||{},r.subtype==='error'?r.error||'error':null);return}
+  if(o.type==='control_request'){if(o.request.subtype==='can_use_tool')ask(o);else raw({type:'control_response',response:{subtype:'error',request_id:o.request_id,error:'Not supported'}});return}
+  if(o.type==='control_cancel_request'){asks[o.request_id]?.remove();delete asks[o.request_id];return}
+  if(o.type==='system'){if(o.subtype==='init'){session=o.session_id;engV=o.claude_code_version;clearTimeout(lostT);$('ver').textContent=T('engineV',engV);$('mode').value=o.permissionMode;setBusy(true)}
+    else if(o.subtype==='status'&&o.permissionMode)$('mode').value=o.permissionMode;else if(o.subtype==='compact_boundary')note(T('compacted'));return}
+  if(o.parent_tool_use_id)return;
+  if(o.type==='stream_event'){const e=o.event;
+    if(e.type==='message_start'){streamed.add(e.message.id);cur=null}
+    else if(e.type==='content_block_delta'&&e.delta.type==='text_delta')delta(e.delta.text);
+    else if(e.type==='content_block_stop'||e.type==='message_stop')endBlock();return}
+  if(o.type==='assistant'){for(const b of o.message.content){if(b.type==='tool_use')tool(b);else if(b.type==='text'&&!streamed.has(o.message.id)&&b.text)ai(b.text)}return}
+  if(o.type==='user'){if(o.isReplay){talked=true;taken(o.uuid);return}if(Array.isArray(o.message.content))for(const b of o.message.content)if(b.type==='tool_result')toolResult(b);return}
+  if(o.type==='result'){endBlock();const more=Object.keys(wait).length;if(!more)setBusy(false);for(const k in asks){asks[k].remove();delete asks[k]}
+    if(o.is_error)note(o.terminal_reason?.startsWith('aborted')?T('stopped'):(shown&&o.result?T('endErr'):o.result||(o.errors||[]).join('\n')||T('endErr')),true);
+    else if(!shown&&o.result)ai(o.result);if(more){shown=false;clearTimeout(lostT);lostT=setTimeout(()=>{giveBack();setBusy(false)},8000)}if(reloadDue)reload();usage();host({c:'branch',cwd:S.cwd});host({c:'sessions'})}}
+
+function ask(o){const q=o.request,i=q.input||{},d=el('div','ask'),b=el('div','btns');asks[o.request_id]=d;
+  const done=response=>{raw({type:'control_response',response:{subtype:'success',request_id:o.request_id,response}});d.remove();delete asks[o.request_id]};
+  const btn=(t,c,f)=>{const x=el('button',c,t);x.onclick=f;b.append(x);return x};
+  if(q.tool_name==='AskUserQuestion'){const get=[];(i.questions||[]).forEach((u,n)=>{d.append(el('strong','',u.question));const all=[];
+      u.options.forEach(p=>{const l=el('label'),r=el('input');r.type=u.multiSelect?'checkbox':'radio';r.name='q'+o.request_id+n;r.value=p.label;l.append(r,' '+p.label+' ',el('small','',p.description||''));d.append(l);all.push(r)});
+      const t=el('input');t.type='text';t.placeholder=T('other');t.oninput=()=>{if(!u.multiSelect&&t.value)all.forEach(r=>r.checked=false);chk()};all.forEach(r=>r.onchange=()=>{if(!u.multiSelect)t.value='';chk()});d.append(t);
+      get.push([u.question,()=>all.filter(r=>r.checked).map(r=>r.value).concat(t.value.trim()||[]).join(', ')])});
+    const s=btn(T('reply'),'pri',()=>done({behavior:'allow',updatedInput:{...i,answers:Object.fromEntries(get.map(([k,f])=>[k,f()]))}}));
+    const chk=()=>s.disabled=!get.every(([,f])=>f());chk();btn(T('skip'),'',()=>done({behavior:'deny',message:'The user chose not to answer.'}))}
+  else{const plan=q.tool_name==='ExitPlanMode';d.append(el('strong','',plan?T('planQ'):T('allowQ',q.display_name||q.tool_name)));
+    if(plan){const p=el('div','ai');p.innerHTML=md(i.plan||'');d.append(p)}else d.append(el('pre','',detail(q.tool_name,i)));
+    if(q.decision_reason)d.append(el('div','note',q.decision_reason));
+    btn(T(plan?'approve':'once'),'pri',()=>done({behavior:'allow',updatedInput:i}));const g=q.permission_suggestions||[];
+    if(!plan&&g.length){const desc=g.map(x=>x.type==='setMode'?T('allEdits'):(x.rules||[]).map(r=>r.toolName+(r.ruleContent?'('+r.ruleContent+')':'')).join(', ')||(x.directories||[]).join(', ')).filter(Boolean).join('; ');
+      btn(T('always'),'',()=>done({behavior:'allow',updatedInput:i,updatedPermissions:g}));d.append(el('div','note',T('alwaysP',desc)))}
+    btn(T(plan?'keepPlan':'deny'),'',()=>done({behavior:'deny',message:'The user denied this action.'}))}
+  d.append(b);add(d);log.scrollTop=1e9}
+
+/* el motor guarda «/skill texto» como etiquetas <command-…> */
+const typed=t=>{if(!t.startsWith('<'))return t;const n=/<command-name>([^<]*)<\/command-name>/.exec(t),a=/<command-args>([\s\S]*?)<\/command-args>/.exec(t);return n?(n[1]+' '+(a?.[1]||'')).trim():''};
+function replay(items){log.classList.add('still');log.textContent='';cards={};for(const o of items){if(o.isSidechain||o.isMeta)continue;const q=o.attachment?.type==='queued_command'&&(o.attachment.commandMode||'prompt')==='prompt'?o.attachment.prompt:null,c=q||o.message?.content;
+    if(o.type==='user'||q){if(typeof c==='string'){if(typed(c))me(typed(c))}else if(c){const t=c.filter(b=>b.type==='text').map(b=>typed(b.text)).filter(Boolean).join('\n'),p=c.filter(b=>b.type==='image'&&b.source?.type==='base64').map(b=>`data:${b.source.media_type};base64,${b.source.data}`);if(t||p.length)me(t,p);c.filter(b=>b.type==='tool_result').forEach(toolResult)}}
+    else if(o.type==='assistant'&&Array.isArray(c))for(const b of c){if(b.type==='text'&&b.text)ai(b.text);else if(b.type==='tool_use')tool(b)}}
+  log.scrollTop=1e9;for(const e of log.children)e.classList.add('old');log.classList.remove('still')}
+
+/* mensajes escritos mientras Claude trabaja: esperan aquí hasta que el motor confirma que los ha leído */
+let wait={},talked=false,lostT=0,reloadDue=false,cmds=[];
+const uid=()=>'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+function taken(id){const w=wait[id];if(!w)return;delete wait[id];w.e.classList.remove('wait');w.e.querySelector('.st').remove()}
+function giveBack(ids=Object.keys(wait)){clearTimeout(lostT);const l=ids.map(i=>wait[i]).filter(Boolean);for(const i of ids)delete wait[i];if(!l.length)return;
+  for(const w of l){w.e.classList.replace('wait','lost');w.e.querySelector('.st').textContent=T('lost');imgs.push(...w.imgs);files=[...new Set([...files,...w.files])]}
+  $('in').value=[...l.map(w=>w.text),$('in').value].filter(Boolean).join('\n');pics();grow()}
+function stop(){for(const id of Object.keys(wait))ctl({subtype:'cancel_async_message',message_uuid:id},r=>{if(r.cancelled)giveBack([id])});ctl({subtype:'interrupt'})}
+function send(){
+  const t=[$('in').value.trim(),...files.map(f=>'@"'+f+'"')].filter(Boolean).join(' ');if(!t&&!imgs.length||!loggedIn)return;const uuid=uid(),e=me(t,imgs);
+  if(busy){e.classList.add('wait');e.append(el('small','st',T('added')));wait[uuid]={e,text:$('in').value.trim(),imgs,files};log.scrollTop=1e9}else shown=false;
+  const c=imgs.map(u=>({type:'image',source:{type:'base64',media_type:u.slice(5,u.indexOf(';')),data:u.slice(u.indexOf(',')+1)}}));if(t)c.push({type:'text',text:t});
+  burst($('go'));setBusy(true);raw({type:'user',uuid,message:{role:'user',content:c.length===1&&t?t:c}});$('in').value='';imgs=[];files=[];pics();grow()}
+const grow=()=>{const i=$('in');i.style.height='auto';i.style.height=i.scrollHeight+'px'};
+const base=p=>p.split(/[\\/]/).filter(Boolean).pop()||p;
+function fileChip(f){const c=el('span','chip');c.title=f;c.append(icon('file'),el('span','',base(f)));return c}
+function pics(){const A=$('atts');A.textContent='';const put=(c,list,n,name)=>{const x=el('button','x');x.title=T('remove');x.setAttribute('aria-label',x.title+' '+name);x.append(icon('x'));x.onclick=()=>{list.splice(n,1);pics();$('in').focus()};c.append(x);A.append(c)};
+  files.forEach((f,n)=>put(fileChip(f),files,n,base(f)));
+  imgs.forEach((u,n)=>{const c=el('span','chip'),i=el('img');i.src=u;i.alt=T('image',n+1);c.append(i);put(c,imgs,n,i.alt)})}
+function cwd(){$('cwd').lastElementChild.textContent=S.cwd===st.workspace||!S.cwd?T('pick'):base(S.cwd);$('cwd').title=T('change')+(S.cwd?': '+S.cwd:'')}
+
+/* ---- skills ---- */
+const PACK={gOffice:['correo','resumir','acta','traducir'],gCode:['revisar-codigo','buscar-error','explicar-proyecto','crear-pruebas'],gData:['analizar-datos','ordenar-carpeta'],gLearn:['pagina-web','aprender']};
+const plain=s=>s.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const hits=(q,...f)=>{const x=plain(f.join(' '));return plain(q).split(/\s+/).every(w=>x.includes(w))};
+function item(title,desc,extra,...btns){const d=el('div','it'),t=el('div');t.append(el('b','',title));if(desc){const p=el('small','d',desc);p.title=desc;t.append(p)}if(extra)t.append(el('small','',extra));d.append(t,...btns);return d}
+function act(label,f,c){const b=el('button',('sm '+(c||'')).trim(),label);b.onclick=f;return b}
+function useSkill(n){$('skp').close();const i=$('in');i.value='/'+n+' '+i.value.replace(/^\/\S+\s*/,'');grow();i.focus();i.selectionStart=i.selectionEnd=i.value.length}
+function skills(){const L=$('skl'),q=$('skq').value;L.textContent='';const have=new Set(cmds.map(c=>c.name));
+  const group=(k,l)=>{if(l.length)L.append(el('h3','',T(k)),...l)};
+  for(const g in PACK)group(g,PACK[g].filter(n=>have.has('portable:'+n)).map(n=>[n,...T('s_'+n).split('|')]).filter(x=>hits(q,...x)).map(([n,a,b])=>item(a,b,'',act(T('use'),()=>useSkill('portable:'+n)))));
+  group('gOther',cmds.filter(c=>!c.builtin&&!c.name.startsWith('portable:')&&hits(q,c.name,c.description||'')).map(c=>item(c.name,c.description,'',act(T('use'),()=>useSkill(c.name)))));
+  if(!L.children.length)L.append(el('div','mute',T(cmds.length?'none':'connecting')))}
+
+/* ---- plugins ---- */
+const OFFICIAL='claude-plugins-official';
+let PL=null,plTab='available',plBusy='',plMsg='',plBad=false,plErr='';
+function pluginDo(what,id,scope){plBusy=id;plMsg='';plugins();host({c:'pluginDo',what,id,scope,cwd:S.cwd})}
+function reload(){reloadDue=false;ctl({subtype:'reload_plugins'},(r,e)=>{if(e){start(session&&talked?session:null);return}cmds=r.commands||cmds;skills()})}
+function pluginDone(d){plBusy='';plBad=!d.ok;plMsg=d.ok?T('done',d.id):T('failed',d.id,hostErr(d.msg));if(d.ok&&d.what==='marketAdd')$('plu').value='';
+  if(d.ok&&d.what!=='marketAdd'){if(busy){reloadDue=true;plMsg+='. '+T('later')}else reload()}plugins()}
+function plugins(){const L=$('pll'),top=L.scrollTop,q=$('plq').value,F=$('plm');for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===plTab);
+  $('plf').hidden=plTab!=='available';$('pla').hidden=plTab!=='markets';$('pla').lastElementChild.disabled=!!plBusy;L.textContent='';
+  const s=$('pls');s.className=(plBad&&plMsg||plErr)&&!plBusy?'note err':'note';
+  s.textContent=plBusy?T('working',plBusy):plMsg||plErr||(!PL?T('loading'):!PL.git?T('noGit'):st.shared?T('sharedP'):'');if(!PL)return;
+  const old=F.value;F.textContent='';const names=[...new Set([...PL.markets.map(m=>m.name),...PL.available.map(p=>p.market)])];for(const m of['',...names]){const o=el('option','',m||T('allMarks'));o.value=m;F.append(o)}F.value=names.includes(old)?old:'';
+  const B=(k,f,c)=>{const b=act(T(k),f,c);b.disabled=!!plBusy;return b};
+  if(plTab!=='installed'&&!PL.markets.some(m=>m.name===OFFICIAL))L.append(B('addOff',()=>pluginDo('marketAdd','anthropics/'+OFFICIAL),'pri'));
+  if(plTab==='available'){const inst=new Set(PL.installed.map(p=>p.id)),l=PL.available.filter(p=>!inst.has(p.id)&&(!F.value||p.market===F.value)&&hits(q,p.name,p.desc)).sort((a,b)=>b.n-a.n);
+    for(const p of l.slice(0,60))L.append(item(p.name,p.desc,p.market+(p.n?' · '+T('installs',p.n.toLocaleString(S.lang)):''),B('install',()=>{if(confirm(T('instQ',p.name,p.market,p.from||p.market)))pluginDo('install',p.id)})));
+    if(l.length>60)L.append(el('p','mute',T('more',60,l.length.toLocaleString(S.lang))));else if(!l.length&&PL.markets.length)L.append(el('p','mute',T('none')))}
+  else if(plTab==='installed'){for(const p of PL.installed){const k=p.on?'disable':'enable',i=p.id.lastIndexOf('@');
+      L.append(item(p.id.slice(0,i),'',[p.id.slice(i+1),p.version,T(p.on?'isOn':'isOff')].filter(Boolean).join(' · '),B(k,()=>pluginDo(k,p.id,p.scope)),B('remove',()=>{if(confirm(T('remQ',p.id)))pluginDo('uninstall',p.id,p.scope)})))}
+    if(!PL.installed.length)L.append(el('p','mute',T('noInst')))}
+  else for(const m of PL.markets)L.append(item(m.name,'',m.from,B('refresh',()=>pluginDo('marketUpdate',m.name)),B('remove',()=>{if(confirm(T('remMarkQ',m.name)))pluginDo('marketRemove',m.name)})));
+  L.scrollTop=top}
+
+/* ---- eventos ---- */
+$('skb').onclick=()=>{$('skq').value='';skills();$('skp').showModal()};$('skq').oninput=skills;
+$('plb').onclick=()=>{plMsg='';plugins();$('plp').showModal();if(!plBusy)host({c:'plugins',cwd:S.cwd})};
+$('plq').oninput=$('plm').onchange=()=>{$('pll').scrollTop=0;plugins()};
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{plTab=b.dataset.tab;$('pll').scrollTop=0;plugins()};
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+for(const i of['skp','plp'])$(i).onclick=e=>{if(e.target===$(i))$(i).close()};
+$('pla').onsubmit=e=>{e.preventDefault();const u=$('plu').value.trim().replace(/^https:\/\/github\.com\/([^/]+\/[^/]+?)(\.git)?\/?$/,'$1');if(u&&!plBusy&&confirm(T('markQ',u)))pluginDo('marketAdd',u)};
+$('go').onclick=send;$('stop').onclick=stop;$('in').oninput=grow;
+$('in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}else if(e.key==='Escape'&&busy)stop()};
+$('in').onpaste=e=>{for(const f of e.clipboardData.files)if(/^image\/(png|jpeg|gif|webp)$/.test(f.type)){e.preventDefault();const r=new FileReader;r.onload=()=>{imgs.push(r.result);pics()};r.readAsDataURL(f)}};
+const dragged=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+document.ondragenter=document.ondragover=e=>{if(!dragged(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';$('drop').hidden=false};
+document.ondragleave=e=>{if(!e.relatedTarget)$('drop').hidden=true};
+document.ondrop=e=>{$('drop').hidden=true;if(!dragged(e))return;e.preventDefault();if(e.dataTransfer.files.length)chrome.webview.postMessageWithAdditionalObjects({c:'drop'},e.dataTransfer.files)};
+$('model').onchange=e=>{const v=e.target.value,old=S.model;ctl({subtype:'set_model',model:v},(r,err)=>{if(err){note(T('modelErr',err),true);$('model').value=old||'default';return}
+  S.model=v==='default'?'':v;const ef=S.effort;efforts();if(ef!==S.effort)ctl({subtype:'apply_flag_settings',settings:{effortLevel:null}});save();if(!$('hero'))note(T('model')+': '+modelName(models.find(m=>m.value===v)||{value:v}))})};
+$('effort').onchange=e=>{const v=e.target.value;ctl({subtype:'apply_flag_settings',settings:{effortLevel:v||null}},(r,err)=>{if(err){note(T('effortErr',err),true);e.target.value=S.effort}else{S.effort=v;save()}})};
+$('mode').onchange=e=>{const v=e.target.value;ctl({subtype:'set_permission_mode',mode:v},(r,err)=>{if(err){note(T('modeErr',err),true);e.target.value=S.mode}else{S.mode=v;save()}})};
+$('new').onclick=()=>{log.textContent='';cards={};start();host({c:'sessions'});$('in').focus()};
+$('ref').onclick=usage;$('cwd').onclick=()=>host({c:'folder',cwd:S.cwd,title:T('pickP')});$('att').onclick=()=>host({c:'files',cwd:S.cwd,title:T('attach')});
+for(const k in LANGS){const o=el('option','',LANGS[k]);o.value=k;$('lang').append(o)}
+$('set').onclick=()=>$('prefs').showModal();$('prefsx').onclick=()=>$('prefs').close();$('prefs').onclick=e=>{if(e.target===$('prefs'))$('prefs').close()};
+$('lang').onchange=e=>{S.lang=e.target.value;save();applyLang();if(st.engine){host({c:'sessions'});if(acct)usage()}};
+$('out').onclick=()=>{if(confirm(T(st.shared?'outSharedQ':'outQ')))host({c:'auth',how:'logout'})};
+$('upd').onclick=()=>{if(confirm(T('updQ'))){const d=hero();downloading(d,el('i'))}};
+document.onclick=e=>{const a=e.target.closest?.('a');if(a){e.preventDefault();host({c:'open',url:a.href})}
+  if(e.target.classList?.contains('copy')){navigator.clipboard.writeText(e.target.parentNode.querySelector('code').textContent).then(()=>{e.target.textContent=T('copied');setTimeout(()=>e.target.textContent=T('copy'),1500)})}};
+
+chrome.webview.addEventListener('message',({data:{t,d}})=>{
+  if(t==='engine')engine(d);
+  else if(t==='state'){st=d;if(d.settings)Object.assign(S,d.settings);S.cwd=S.cwd||d.workspace;$('mode').value=S.mode;applyLang();$('updrow').hidden=d.shared||!d.engine;$('comp').hidden=!d.engine;
+    if(d.engine){log.textContent='';start();host({c:'sessions'})}else setup()}
+  else if(t==='started'){S.cwd=d;cwd();ctl({subtype:'initialize'},(r,e)=>e?note(e,true):onInit(r))}
+  else if(t==='exit'){giveBack();setBusy(false);endBlock();for(const k in asks)asks[k].remove();asks={};note(T('closed',d),true);const b=el('button','',T('reconnect'));b.onclick=()=>{b.remove();start(session&&talked?session:null)};add(b)}
+  else if(t==='folder'){S.cwd=d;save();cwd();log.textContent='';cards={};start()}
+  else if(t==='files'){files=[...new Set([...files,...d])];pics();$('in').focus()}
+  else if(t==='branch'){$('branch').hidden=!d;$('branch').lastElementChild.textContent=d||''}
+  else if(t==='auth'){log.textContent='';start()}
+  else if(t==='progress'){const p=$('prog');if(p){p.value=d;$('progt').textContent=d<100?T('downloading',pct(d)):T('verifying')}}
+  else if(t==='downloadError'){if(st.engine){log.textContent='';start();note(T('updErr',hostErr(d)),true)}else setup(d||'')}
+  else if(t==='sessions'){const h=$('hist');h.classList.toggle('intro',!h.dataset.seen);h.dataset.seen=1;h.textContent='';if(!d.length)h.append(el('div','mute','  '+T('noChats')));
+    for(const s of d){const b=el('button',s.id===session?'on':'');b.style.setProperty('--n',Math.min(h.children.length,14));b.append(el('b','',s.title),el('small','',when(s.time)));b.title=s.cwd||'';b.onclick=()=>{if(s.cwd)S.cwd=s.cwd;cwd();host({c:'session',id:s.id})};h.append(b)}}
+  else if(t==='session'){replay(d.items);shown=true;start(d.id);host({c:'sessions'})}
+  else if(t==='plugins'){PL=d;plErr='';plugins()}
+  else if(t==='pluginsError'){plErr=hostErr(d);PL=PL||{installed:[],available:[],markets:[]};plugins()}
+  else if(t==='pluginDone')pluginDone(d)
+  else if(t==='error')note(hostErr(d),true)});
+applyLang();
+host({c:'hello'});
+</script></body></html>
